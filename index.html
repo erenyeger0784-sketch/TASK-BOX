@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>TaskBox</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0c0f14;
+      --border: #1e2633;
+      --text: #f3f6fa;
+      --muted: #9aa6b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 18px 14px 28px;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #05070a;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .balance {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 4px 0 10px;
+      color: var(--ok);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .hidden { display: none; }
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="brand">TaskBox</div>
+      <div class="badge" id="userBadge">کاربر تلگرام</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tasks">ماموریت‌ها</button>
+      <button class="tab" data-tab="wallet">کیف پول</button>
+      <button class="tab" data-tab="invite">دعوت</button>
+    </div>
+
+    <!-- تب ماموریت‌ها -->
+    <section id="tab-tasks">
+      <div class="card">
+        <div class="row">
+          <h3 class="title">عضویت در کانال اسپانسر</h3>
+          <span class="badge">+۱,۰۰۰</span>
+        </div>
+        <p class="desc">وارد کانال شو، عضو بمون و بعد تایید رو بزن تا موجودی ثبت بشه.</p>
+        <div class="row">
+          <button class="btn btn-ghost" id="openChannelBtn">باز کردن کانال</button>
+          <button class="btn" id="verifyTaskBtn">تایید عضویت</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- تب کیف پول -->
+    <section id="tab-wallet" class="hidden">
+      <div class="card">
+        <div class="desc" style="margin:0">موجودی فعلی</div>
+        <div class="balance" id="balanceText">۰ تومان</div>
+        <div class="pill" id="payoutDateText">تاریخ شفاف برداشت: ۱۴۰۵/۰۱/۱۵</div>
+        <p class="desc">درخواست برداشت در تاریخ اعلام‌شده پردازش می‌شود.</p>
+        <button class="btn" id="withdrawBtn">ثبت درخواست برداشت</button>
+      </div>
+    </section>
+
+    <!-- تب دعوت -->
+    <section id="tab-invite" class="hidden">
+      <div class="card">
+        <h3 class="title">دعوت از دوستان</h3>
+        <p class="desc">لینک اختصاصی‌ات رو بفرست و با ورود هر کاربر جدید پاداش بگیر.</p>
+        <button class="btn" id="copyRefBtn">کپی لینک دعوت</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setBackgroundColor("#000000");
+      tg.setHeaderColor("#000000");
+
+      const u = tg.initDataUnsafe?.user;
+      if (u?.first_name) {
+        document.getElementById("userBadge").textContent = u.first_name;
+      }
+    }
+
+    const SPONSOR_URL = "https://t.me/YourSponsorChannel";
+    const BOT_USERNAME = "YourTaskBoxBot";
+    let balance = Number(localStorage.getItem("tb_balance") || "0");
+
+    const toast = (msg) => {
+      document.getElementById("toast").textContent = msg;
+    };
+
+    const renderBalance = () => {
+      document.getElementById("balanceText").textContent =
+        balance.toLocaleString("fa-IR") + " تومان";
+    };
+    renderBalance();
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["tasks", "wallet", "invite"].forEach((name) => {
+          document.getElementById("tab-" + name).classList.toggle("hidden", name !== target);
+        });
+      });
+    });
+
+    document.getElementById("openChannelBtn").addEventListener("click", () => {
+      if (tg?.openTelegramLink) tg.openTelegramLink(SPONSOR_URL);
+      else window.open(SPONSOR_URL, "_blank");
+    });
+
+    document.getElementById("verifyTaskBtn").addEventListener("click", () => {
+      // برای تایید واقعی عضویت، این رویداد را به بک‌اند/ربات بفرست تا getChatMember چک شود
+      balance += 1000;
+      localStorage.setItem("tb_balance", String(balance));
+      renderBalance();
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({ action: "verify_task", task: "sponsor_1" }));
+      }
+      toast("درخواست تایید ارسال شد (موجودی موقت آپدیت شد).");
+    });
+
+    document.getElementById("withdrawBtn").addEventListener("click", () => {
+      toast("برداشت فقط در تاریخ شفاف اعلام‌شده در کیف پول فعال است.");
+    });
+
+    document.getElementById("copyRefBtn").addEventListener("click", async () => {
+      const uid = tg?.initDataUnsafe?.user?.id || "guest";
+      const link = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        toast("لینک دعوت کپی شد.");
+      } catch {
+        toast(link);
+      }
+    });
+  </script>
+</body>
+</html>
+
