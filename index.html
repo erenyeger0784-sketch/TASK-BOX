@@ -3,24 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>TaskBox — Mini App</title>
+  <title>TaskBox</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #030407;
-      --card: rgba(14, 18, 30, 0.9);
-      --card-2: rgba(22, 27, 46, 0.94);
-      --border: rgba(129, 140, 248, 0.22);
+      --bg: #030408;
+      --surface: #0b0f1d;
+      --surface-2: #12182e;
+      --border: rgba(129, 140, 248, 0.25);
       --text: #f5f7ff;
-      --muted: #9aa4c7;
+      --muted: #9aa5c8;
       --blue: #38bdf8;
       --purple: #8b5cf6;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; }
@@ -30,76 +29,80 @@
       padding: 0;
       min-height: 100%;
       background:
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.2), transparent 45%),
-      var(--bg);
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(139, 92, 246, 0.2), transparent 45%),
+        var(--bg);
       color: var(--text);
       font-family: "Vazirmatn", system-ui, sans-serif;
     }
 
     .app {
-      max-width: 490px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 16px 14px 90px;
+      padding: 14px 14px 36px;
     }
 
-    .header {
+    .top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      border-radius: 20px;
-      background: var(--card);
+      padding: 12px 15px;
+      border-radius: 18px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .brand {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       background: linear-gradient(90deg, var(--blue), var(--purple));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .sub { font-size: 11px; color: var(--muted); }
-
     .chip {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(139, 92, 246, 0.16);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      color: #e9d5ff;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.4);
     }
 
-    .stats {
+    .visual-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
       margin-bottom: 14px;
     }
 
-    .stat {
-      background: var(--card);
+    .vtab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 4px;
+      border-radius: 15px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 14px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .stat-label { font-size: 11px; color: var(--muted); }
-    .stat-val {
-      font-size: 17px;
-      font-weight: 900;
-      margin-top: 4px;
-      color: var(--ok);
-      font-variant-numeric: tabular-nums;
+    .vtab.active {
+      color: #fff;
+      border-color: var(--blue);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.22));
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
     }
-    .stat-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 15px;
@@ -114,63 +117,69 @@
       margin-bottom: 8px;
     }
 
-    .card-title { font-size: 15px; font-weight: 800; margin: 0; }
-    .desc { font-size: 12.5px; line-height: 1.75; color: var(--muted); margin: 0 0 12px; }
+    .card-title { margin: 0; font-size: 15px; font-weight: 800; }
+    .desc { margin: 0 0 10px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+      margin-top: 3px;
+    }
 
     .progress-wrap {
-      width: 100%;
       height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
-      margin: 8px 0 6px;
+      margin: 8px 0;
     }
 
     .progress-bar {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--blue), var(--purple));
-      transition: width 0.35s ease;
+      transition: width 0.3s ease;
     }
 
-    .plan {
-      background: var(--card-2);
+    .item {
+      background: var(--surface-2);
       border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 10px;
     }
 
-    .plan.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
-    }
+    .item.active { border-color: var(--blue); }
 
-    .plan-row {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .col { flex: 1; min-width: 0; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    .rig-art {
-      width: 58px;
-      height: 58px;
-      flex: 0 0 58px;
+    .rig-box {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 56px;
       border-radius: 14px;
-      background: #070a13;
-      border: 1px solid rgba(129, 140, 248, 0.28);
+      background: #060913;
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-    }
-
-    .plan-info { flex: 1; min-width: 0; }
-    .plan-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      font-size: 13.5px;
     }
 
     .tag {
@@ -182,23 +191,16 @@
       white-space: nowrap;
     }
 
-    .tag.locked {
-      background: rgba(245, 158, 11, 0.15);
-      color: #fcd34d;
-    }
-
-    .tag.default-tag {
-      background: rgba(34, 197, 94, 0.15);
-      color: #86efac;
-    }
+    .tag.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .tag.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
 
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 14px;
-      padding: 11px 14px;
+      border-radius: 13px;
+      padding: 11px 13px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       color: #050711;
@@ -212,11 +214,9 @@
       border: 1px solid var(--border);
     }
 
-    .row { display: flex; gap: 8px; align-items: center; }
-
-    .input {
+    .input, .textarea {
       width: 100%;
-      background: #080b14;
+      background: #070a14;
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 11px 12px;
@@ -226,13 +226,15 @@
       margin-bottom: 10px;
     }
 
+    .textarea { min-height: 92px; resize: vertical; }
+
     .alert-box {
       display: none;
       border-radius: 14px;
       padding: 11px 13px;
       margin-bottom: 12px;
       font-size: 12.5px;
-      line-height: 1.7;
+      line-height: 1.75;
       border: 1px solid rgba(239, 68, 68, 0.45);
       background: rgba(239, 68, 68, 0.14);
       color: #fecaca;
@@ -240,135 +242,113 @@
 
     .alert-box.show { display: block; }
 
-    .nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(6, 9, 18, 0.95);
-      border-top: 1px solid var(--border);
-      z-index: 20;
-    }
-
-    .nav-inner {
-      max-width: 490px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px 8px 10px;
-      gap: 4px;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: #fff;
-      background: linear-gradient(90deg, rgba(56,189,248,0.22), rgba(139,92,246,0.26));
-    }
-
     .toast {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: #11182c;
+      background: #10172b;
       border: 1px solid var(--blue);
       color: #fff;
-      padding: 9px 14px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 50;
+      z-index: 60;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s;
+      transition: opacity 0.2s;
     }
 
     .toast.show { opacity: 1; }
     .hidden { display: none; }
-    .mono { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+    .mono { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <div class="toast" id="toast"></div>
 
   <div class="app">
-    <div class="header">
-      <div>
-        <div class="brand">TaskBox</div>
-        <div class="sub">سامانه ماینینگ و ماموریت</div>
-      </div>
+    <div class="top">
+      <div class="brand">TaskBox</div>
       <div class="chip" id="userChip">کاربر TaskBox</div>
     </div>
 
     <div class="alert-box" id="violationBanner"></div>
 
-    <div class="stats">
-      <div class="stat">
-        <div class="stat-label">موجودی زنده (دلار)</div>
-        <div class="stat-val" id="balanceUsd">$0.0000</div>
-        <div class="stat-sub" id="balanceToman">≈ ۰ تومان</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">سقف ۵ ساعته دستگاه</div>
-        <div class="stat-val" id="capTimer" style="color:#7dd3fc">۰۵:۰۰:۰۰</div>
-        <div class="stat-sub" id="capText">۰ / ۵ ساعت پر شده</div>
-      </div>
+    <div class="visual-tabs" id="visualTabs">
+      <button class="vtab active" data-tab="channels">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4" stroke="#38bdf8" stroke-width="1.8"/><path d="M9 12h6M12 9v6" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>چنل‌ها</span>
+      </button>
+      <button class="vtab" data-tab="printer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="#38bdf8" stroke-width="1.8"/><path d="M8 15v-4M12 15V8M16 15v-6" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>دستگاه چاپ</span>
+      </button>
+      <button class="vtab" data-tab="invite">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="#38bdf8" stroke-width="1.8"/><path d="M4 19c0-2.7 2.2-4.5 5-4.5s5 1.8 5 4.5" stroke="#8b5cf6" stroke-width="1.8" stroke-linecap="round"/><path d="M18 8v6M15 11h6" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>دعوت</span>
+      </button>
+      <button class="vtab" data-tab="wallet">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="3" stroke="#38bdf8" stroke-width="1.8"/><circle cx="16.5" cy="12.5" r="1.5" fill="#22c55e"/></svg>
+        <span>کیف پول</span>
+      </button>
+      <button class="vtab" data-tab="support">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-2" stroke="#38bdf8" stroke-width="1.8"/><rect x="3" y="11" width="3.5" height="6" rx="1.5" fill="#8b5cf6"/><rect x="17.5" y="11" width="3.5" height="6" rx="1.5" fill="#8b5cf6"/></svg>
+        <span>پشتیبانی</span>
+      </button>
     </div>
 
-    <!-- تب ۱: دستگاه چاپ -->
-    <section id="tab-printer">
+    <section id="tab-channels">
       <div class="card">
         <div class="card-head">
-          <h3 class="card-title">🖨️ دستگاه فعال</h3>
-          <span class="tag" id="activePlanBadge">دستگاه پیش‌فرض</span>
+          <h3 class="card-title">مدیریت سریع چنل‌ها</h3>
+          <span class="tag warn" id="channelModeBadge">Coming soon | بزودی</span>
         </div>
         <p class="desc">
-          درآمد به‌صورت ثانیه‌ای محاسبه می‌شود. سقف هر چرخه <b>۵ ساعت</b> است و پس از آن باید چرخه را جمع‌آوری کنید.
+          برای اضافه یا ادیت کانال، فقط آرایهٔ <code>CHANNELS</code> را در ابتدای اسکریپت تغییر بده.
         </p>
-        <div class="progress-wrap">
-          <div class="progress-bar" id="capBar"></div>
-        </div>
-        <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px;">
-          <span id="rateLabel">نرخ: ۰.۰۰۰۰ $/ثانیه</span>
-          <span id="refCountLabel">دعوت‌ها: ۰</span>
-        </div>
-        <button class="btn" id="claimCycleBtn">جمع‌آوری چرخه</button>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">⚡ لیست دستگاه‌ها (۵ تا ۲۵۰ دعوت)</h3>
-        </div>
-        <div id="plansList"></div>
-      </div>
-    </section>
-
-    <!-- تب ۲: چنل‌ها -->
-    <section id="tab-channels" class="hidden">
-      <div class="card">
-        <div class="card-head">
-          <h3 class="card-title">📢 ماموریت کانال‌ها</h3>
-          <span class="tag locked">Coming soon | بزودی</span>
-        </div>
-        <p class="desc">برای افزودن کانال، فقط آرایهٔ <code>CHANNELS</code> را در اسکریپت ویرایش کنید.</p>
         <div id="channelsList"></div>
       </div>
     </section>
 
-    <!-- تب ۳: دعوت -->
+    <section id="tab-printer" class="hidden">
+      <div class="stats">
+        <div class="stat">
+          <div class="desc" style="margin:0">موجودی زنده</div>
+          <div class="stat-val" id="balanceUsd">$0.0000</div>
+          <div class="desc" id="balanceToman" style="margin:2px 0 0">≈ ۰ تومان</div>
+        </div>
+        <div class="stat">
+          <div class="desc" style="margin:0">سقف ۵ ساعته</div>
+          <div class="stat-val" id="capTimer" style="color:#7dd3fc">۰۵:۰۰:۰۰</div>
+          <div class="desc" id="capText" style="margin:2px 0 0">۰ / ۵ ساعت</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">دستگاه فعال</h3>
+          <span class="tag ok" id="activePlanBadge">دستگاه پیش‌فرض</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-bar" id="capBar"></div></div>
+        <div class="between desc">
+          <span id="rateLabel">نرخ: ۰ $/ثانیه</span>
+          <span id="refCountLabel">دعوت‌ها: ۰</span>
+        </div>
+        <button class="btn" id="claimCycleBtn">جمع‌آوری موجودی چرخه</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:10px">پلن‌های دستگاه چاپ (۵ تا ۲۵۰ دعوت)</h3>
+        <div id="plansList"></div>
+      </div>
+    </section>
+
     <section id="tab-invite" class="hidden">
       <div class="card">
-        <h3 class="card-title">👥 لینک دعوت اختصاصی</h3>
-        <p class="desc">با افزایش دعوت‌ها، دستگاه‌های پیشرفته‌تر با توان روزانهٔ بالاتر باز می‌شوند.</p>
+        <h3 class="card-title">لینک دعوت اختصاصی</h3>
+        <p class="desc">لینک هر کاربر به‌صورت خودکار ساخته و ذخیره می‌شود.</p>
         <input class="input mono" id="refLinkInput" readonly />
         <div class="row">
           <button class="btn" id="copyRefBtn">کپی لینک</button>
@@ -377,70 +357,91 @@
       </div>
     </section>
 
-    <!-- تب ۴: کیف پول -->
     <section id="tab-wallet" class="hidden">
       <div class="card">
-        <h3 class="card-title">💳 کیف پول و برداشت</h3>
-        <p class="desc">
-          حداقل برداشت: <b>$5.00</b> — موجودی قابل بررسی: <b id="walletUsd">$0.00</b>
-        </p>
-        <input class="input" id="withdrawAmount" type="number" min="5" step="0.5" placeholder="مقدار برداشت (حداقل 5 دلار)" />
-        <input class="input" id="walletAddr" placeholder="آدرس کیف پول (USDT TRC20 / BEP20)" />
-        <button class="btn" id="withdrawBtn">ثبت درخواست برداشت</button>
+        <h3 class="card-title">کیف پول و برداشت</h3>
+        <p class="desc">حداقل برداشت: <b>$5.00</b> — موجودی: <b id="walletUsd">$0.00</b></p>
+        <input class="input" id="withdrawAmount" type="number" min="5" step="0.5" placeholder="مبلغ برداشت (حداقل 5 دلار)" />
+        <input class="input" id="walletAddr" placeholder="آدرس کیف پول (TRC20 / BEP20)" />
+        <button class="btn" id="withdrawBtn">درخواست برداشت</button>
         <div class="alert-box" id="withdrawMsg" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-support" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">پشتیبانی مستقیم</h3>
+          <span class="tag">@IQ_endless</span>
+        </div>
+        <p class="desc">پیام پشتیبانی همراه با شناسهٔ کاربری استارت‌کننده برای <b>@IQ_endless</b> ارسال می‌شود.</p>
+        <textarea class="textarea" id="supportText" placeholder="مشکل یا پیام خود را بنویسید..."></textarea>
+        <button class="btn" id="sendSupportBtn">ارسال به @IQ_endless</button>
       </div>
     </section>
   </div>
 
-  <nav class="nav">
-    <div class="nav-inner">
-      <button class="nav-btn active" data-tab="printer">🖨️ دستگاه</button>
-      <button class="nav-btn" data-tab="channels">📢 چنل‌ها</button>
-      <button class="nav-btn" data-tab="invite">👥 دعوت</button>
-      <button class="nav-btn" data-tab="wallet">💳 کیف پول</button>
-    </div>
-  </nav>
-
   <script>
     const BOT_USERNAME = "YourTaskBoxBot";
+    const SUPPORT_USERNAME = "IQ_endless";
+    const VERIFY_API_URL = "https://taskbox-verify.YOUR-SUBDOMAIN.workers.dev";
     const USD_TO_TOMAN = 90000;
     const MIN_WITHDRAW_USD = 5;
     const ACTIVATION_DATE = "1406/01/01";
     const MAX_MS = 5 * 3600 * 1000;
 
-    // برای اضافه کردن کانال، فقط یک آبجکت به این آرایه اضافه کن
+    // اولویت اول: لیست چنل‌ها (فقط همین آرایه را ادیت یا اضافه کن)
     const CHANNELS = [
-      { id: "ch1", title: "کانال رسمی تسک باکس", username: "TaskBoxOfficial", rewardUsd: 0.25 },
-      { id: "ch2", title: "اسپانسر منتخب", username: "SponsorChannel", rewardUsd: 0.50 }
+      {
+        id: "TaskBoxIR",
+        title: "اصلی TaskBox     
+        username: "@TaskBoxOfficial",
+        description: "چنل اطلاع رسانی ربات.",
+        rewardUsd: 0.25
+      },
+      {
+        id: "",
+        title: "اسپانسر شماره یک",
+        username: "@SponsorOne,
+        description: "بزودی.  برای اسپاسنری به پشتیبانی پیام ارسال کنید",
+        rewardUsd: 0.50
+      }
     ];
 
-    // اولین دستگاه پیش‌فرض است؛ بقیه از ۵ تا ۲۵۰ دعوت باز می‌شوند
     const PLANS = [
       { id: "default_rig", name: "دستگاه پیش‌فرض", isDefault: true, reqRefs: 0, dailyUsd: 0.20, tier: 1 },
       { id: "rig_5", name: "نود شروع (Lite Rig)", reqRefs: 5, dailyUsd: 0.65, tier: 2 },
-      { id: "rig_15", name: "ماینر خوشه‌ای (Cluster Core)", reqRefs: 15, dailyUsd: 1.40, tier: 3 },
-      { id: "rig_35", name: "رک توربو (Turbo Rack)", reqRefs: 35, dailyUsd: 2.80, tier: 4 },
-      { id: "rig_70", name: "خوشه کوانتومی (Quantum Array)", reqRefs: 70, dailyUsd: 5.50, tier: 5 },
-      { id: "rig_120", name: "دیتاسنتر نئون (Neon Vault)", reqRefs: 120, dailyUsd: 10.00, tier: 6 },
-      { id: "rig_250", name: "هسته فوق‌سنگین (Apex Engine)", reqRefs: 250, dailyUsd: 22.00, tier: 7 }
+      { id: "rig_15", name: "ماینر خوشه‌ای", reqRefs: 15, dailyUsd: 1.40, tier: 3 },
+      { id: "rig_35", name: "رک توربو", reqRefs: 35, dailyUsd: 2.80, tier: 4 },
+      { id: "rig_70", name: "خوشه کوانتومی", reqRefs: 70, dailyUsd: 5.50, tier: 5 },
+      { id: "rig_120", name: "دیتاسنتر نئون", reqRefs: 120, dailyUsd: 10.00, tier: 6 },
+      { id: "rig_250", name: "هسته فوق‌سنگین", reqRefs: 250, dailyUsd: 22.00, tier: 7 }
     ];
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setBackgroundColor("#030407");
-      tg.setHeaderColor("#030407");
+      tg.setBackgroundColor("#030408");
+      tg.setHeaderColor("#030408");
     }
 
-    const uid = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem("tb_uid") || "u_" + Math.floor(100000 + Math.random() * 900000));
+    const tgUser = tg?.initDataUnsafe?.user;
+    const uid = String(tgUser?.id || localStorage.getItem("tb_uid") || "u_" + Math.floor(100000 + Math.random() * 900000));
     localStorage.setItem("tb_uid", uid);
-    document.getElementById("userChip").textContent = tg?.initDataUnsafe?.user?.first_name || "کاربر TaskBox";
+    document.getElementById("userChip").textContent = tgUser?.first_name || "کاربر TaskBox";
 
-    const SECRET_SALT = "TB_GUARD_V1_" + uid;
+    const workerReady = VERIFY_API_URL.startsWith("https://") && !VERIFY_API_URL.includes("YOUR-SUBDOMAIN");
+    if (workerReady) {
+      const badge = document.getElementById("channelModeBadge");
+      badge.textContent = "بررسی فعال";
+      badge.className = "tag ok";
+    }
 
-    function computeChecksum(obj) {
-      const raw = `${obj.balance}|${obj.refs}|${obj.planId}|${obj.cycleStart}|${obj.violations}|${SECRET_SALT}`;
+    const SECRET_SALT = "TB_GUARD_V3_" + uid;
+    function checksum(obj) {
+      const claimed = Array.isArray(obj.claimedChannels) ? obj.claimedChannels.join(",") : "";
+      const raw = `${obj.balance}|${obj.refs}|${obj.planId}|${obj.cycleStart}|${obj.violations}|${claimed}|${SECRET_SALT}`;
       let h = 2166136261;
       for (let i = 0; i < raw.length; i++) {
         h ^= raw.charCodeAt(i);
@@ -450,89 +451,143 @@
     }
 
     function showViolation(msg) {
-      const banner = document.getElementById("violationBanner");
-      banner.textContent = "⚠️ خطای امنیتی و جریمه تخلف: " + msg;
-      banner.classList.add("show");
+      const b = document.getElementById("violationBanner");
+      b.textContent = "⚠️ تخلف و جریمه: " + msg;
+      b.classList.add("show");
     }
 
-    function loadProtectedState() {
-      const fallback = {
-        balance: 0,
-        refs: 0,
-        planId: "default_rig",
-        cycleStart: Date.now(),
-        violations: 0
-      };
-      const rawState = localStorage.getItem("tb_state");
-      const rawSig = localStorage.getItem("tb_sig");
-      if (!rawState) {
-        saveProtectedState(fallback);
-        return fallback;
-      }
+    function loadState() {
+      const def = { balance: 0, refs: 0, planId: "default_rig", cycleStart: Date.now(), violations: 0, claimedChannels: [] };
+      const raw = localStorage.getItem("tb_state");
+      const sig = localStorage.getItem("tb_sig");
+      if (!raw) { saveState(def); return def; }
       try {
-        const parsed = JSON.parse(rawState);
-        const expected = computeChecksum(parsed);
-        if (rawSig !== expected || parsed.balance < 0 || parsed.refs < 0) {
-          const penalized = {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.claimedChannels)) parsed.claimedChannels = [];
+        if (sig !== checksum(parsed) || parsed.balance < 0 || parsed.refs < 0) {
+          const pen = {
             balance: Math.max(0, (Number(parsed.balance) || 0) * 0.5),
             refs: Math.max(0, Number(parsed.refs) || 0),
             planId: "default_rig",
             cycleStart: Date.now(),
-            violations: (Number(parsed.violations) || 0) + 1
+            violations: (Number(parsed.violations) || 0) + 1,
+            claimedChannels: parsed.claimedChannels
           };
-          saveProtectedState(penalized);
-          showViolation("دستکاری داده‌های محلی شناسایی شد؛ ۵۰٪ موجودی جریمه و دستگاه به حالت پیش‌فرض برگشت.");
-          return penalized;
+          saveState(pen);
+          showViolation("دستکاری اطلاعات محلی ثبت شد؛ ۵۰٪ موجودی جریمه و پلن به پیش‌فرض برگشت.");
+          return pen;
         }
         return parsed;
       } catch {
-        fallback.violations = 1;
-        saveProtectedState(fallback);
-        showViolation("ساختار داده مخدوش بود؛ جریمه تخلف اعمال شد.");
-        return fallback;
+        def.violations = 1;
+        saveState(def);
+        showViolation("ساختار داده مخدوش شد؛ جریمه اعمال گردید.");
+        return def;
       }
     }
 
-    function saveProtectedState(obj) {
+    function saveState(obj) {
       localStorage.setItem("tb_state", JSON.stringify(obj));
-      localStorage.setItem("tb_sig", computeChecksum(obj));
+      localStorage.setItem("tb_sig", checksum(obj));
     }
 
-    const state = loadProtectedState();
+    const state = loadState();
     const refLink = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
     document.getElementById("refLinkInput").value = refLink;
 
+    async function checkChannelMembershipById(channelUsername, userId) {
+      if (!workerReady) {
+        return { enabled: false, joined: false, status: "coming_soon" };
+      }
+      const res = await fetch(VERIFY_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, channelUsername })
+      });
+      const data = await res.json();
+      return {
+        enabled: true,
+        joined: Boolean(data.joined),
+        status: data.status || "unknown",
+        reason: data.reason || ""
+      };
+    }
+
     function rigSvg(tier) {
       const c1 = tier >= 5 ? "#c084fc" : "#38bdf8";
-      const c2 = tier >= 3 ? "#8b5cf6" : "#0ea5e9";
       const bars = Math.min(4, Math.max(1, Math.ceil(tier / 2)));
       let rects = "";
       for (let i = 0; i < bars; i++) {
-        rects += `<rect x="${11 + i * 9}" y="${28 - i * 3}" width="6" height="${12 + i * 3}" rx="1.5" fill="${i % 2 ? c2 : c1}"/>`;
+        rects += `<rect x="${10 + i * 9}" y="${30 - i * 4}" width="6" height="${12 + i * 4}" rx="1.5" fill="${c1}"/>`;
       }
       return `<svg width="42" height="42" viewBox="0 0 52 52" fill="none">
-        <rect x="6" y="8" width="40" height="36" rx="8" stroke="${c1}" stroke-width="2" fill="#0d1324"/>
+        <rect x="6" y="8" width="40" height="36" rx="8" stroke="${c1}" stroke-width="2" fill="#0b1020"/>
         ${rects}
         <circle cx="40" cy="14" r="3" fill="#22c55e"/>
       </svg>`;
     }
 
-    const toast = (msg) => {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
       clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove("show"), 2600);
-    };
+      window._t = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function renderChannels() {
+      const box = document.getElementById("channelsList");
+      box.innerHTML = "";
+      CHANNELS.forEach((ch) => {
+        const claimed = state.claimedChannels.includes(ch.id);
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="between">
+            <b>${ch.title}</b>
+            <span class="tag">${claimed ? "دریافت‌شده" : `+$${ch.rewardUsd.toFixed(2)}`}</span>
+          </div>
+          <div class="desc mono" style="margin:4px 0">${ch.username}</div>
+          <div class="desc">${ch.description}</div>
+          <button class="btn ${claimed ? "btn-ghost" : ""}" data-ch="${ch.username}" data-ch-id="${ch.id}">
+            ${claimed ? "پاداش ثبت شد" : workerReady ? "بررسی عضویت و دریافت پاداش" : "بررسی عضویت (Coming soon | بزودی)"}
+          </button>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll("button[data-ch]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const chId = btn.dataset.chId;
+          if (state.claimedChannels.includes(chId)) return toast("پاداش این کانال قبلاً ثبت شده.");
+
+          try {
+            const res = await checkChannelMembershipById(btn.dataset.ch, uid);
+            if (!res.enabled) return toast("متد بررسی عضویت کانال: Coming soon | بزودی");
+            if (!res.joined) return toast("❌ هنوز عضو این کانال نیستی؛ اول جوین شو.");
+
+            const ch = CHANNELS.find(x => x.id === chId);
+            state.claimedChannels.push(chId);
+            state.balance += ch ? ch.rewardUsd : 0;
+            saveState(state);
+            renderChannels();
+            tick();
+            toast("✅ عضویت تایید شد و پاداش اضافه شد.");
+          } catch {
+            toast("خطا در ارتباط با سرویس بررسی عضویت.");
+          }
+        });
+      });
+    }
 
     const getPlan = () => PLANS.find(p => p.id === state.planId) || PLANS[0];
     const perSecUsd = () => getPlan().dailyUsd / 86400;
 
     function formatHMS(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
       return `${h}:${m}:${s}`;
     }
 
@@ -543,22 +598,20 @@
         const unlocked = state.refs >= p.reqRefs;
         const active = state.planId === p.id;
         const div = document.createElement("div");
-        div.className = `plan ${active ? "active" : ""}`;
+        div.className = `item ${active ? "active" : ""}`;
         div.innerHTML = `
-          <div class="plan-row">
-            <div class="rig-art">${rigSvg(p.tier)}</div>
-            <div class="plan-info">
-              <div class="plan-top">
-                <span>${p.name}</span>
-                <span class="tag ${p.isDefault ? "default-tag" : unlocked ? "" : "locked"}">
-                  ${p.isDefault ? "دستگاه پیش‌فرض" : unlocked ? "فعال‌سازی آزاد" : `${p.reqRefs} دعوت`}
+          <div class="row">
+            <div class="rig-box">${rigSvg(p.tier)}</div>
+            <div class="col">
+              <div class="between">
+                <b>${p.name}</b>
+                <span class="tag ${p.isDefault ? "ok" : unlocked ? "" : "warn"}">
+                  ${p.isDefault ? "پیش‌فرض" : unlocked ? "آزاد" : `${p.reqRefs} دعوت`}
                 </span>
               </div>
-              <div class="desc" style="margin:4px 0 8px;">
-                درآمد روزانه: <b>$${p.dailyUsd.toFixed(2)}</b>
-              </div>
+              <div class="desc" style="margin:4px 0 8px">درآمد روزانه: <b>$${p.dailyUsd.toFixed(2)}</b></div>
               <button class="btn ${active ? "btn-ghost" : ""}" ${unlocked ? "" : "disabled"} data-plan="${p.id}">
-                ${active ? "در حال استفاده" : unlocked ? "انتخاب دستگاه" : `نیاز به ${p.reqRefs} دعوت`}
+                ${active ? "در حال استفاده" : unlocked ? "فعال‌سازی" : `نیاز به ${p.reqRefs} دعوت`}
               </button>
             </div>
           </div>
@@ -572,46 +625,20 @@
           if (!target || state.refs < target.reqRefs) {
             state.violations += 1;
             state.balance = Math.max(0, state.balance - 0.25);
-            saveProtectedState(state);
-            showViolation("تلاش برای فعال‌سازی غیرمجاز پلن ثبت شد؛ $0.25 جریمه کسر گردید.");
+            saveState(state);
+            showViolation("تلاش غیرمجاز برای تغییر پلن؛ $0.25 جریمه ثبت شد.");
             return;
           }
           state.planId = target.id;
-          saveProtectedState(state);
+          saveState(state);
           renderPlans();
-          toast("دستگاه تغییر کرد.");
+          toast("دستگاه فعال تغییر کرد.");
         });
-      });
-    }
-
-    function renderChannels() {
-      const box = document.getElementById("channelsList");
-      box.innerHTML = "";
-      CHANNELS.forEach((ch) => {
-        const div = document.createElement("div");
-        div.className = "plan";
-        div.innerHTML = `
-          <div class="plan-top">
-            <span>${ch.title}</span>
-            <span class="tag">+$${ch.rewardUsd.toFixed(2)}</span>
-          </div>
-          <div class="desc" style="margin:6px 0 10px;">@${ch.username}</div>
-          <button class="btn btn-ghost" disabled>Coming soon | بزودی</button>
-        `;
-        box.appendChild(div);
       });
     }
 
     function tick() {
       const now = Date.now();
-      if (now < state.cycleStart - 5000) {
-        state.violations += 1;
-        state.balance = Math.max(0, state.balance * 0.7);
-        state.cycleStart = now;
-        saveProtectedState(state);
-        showViolation("تغییر غیرمجاز ساعت سیستم تشخیص داده شد؛ ۳۰٪ موجودی جریمه گردید.");
-      }
-
       const elapsed = Math.min(MAX_MS, Math.max(0, now - state.cycleStart));
       const liveUsd = state.balance + (elapsed / 1000) * perSecUsd();
       const toman = Math.floor(liveUsd * USD_TO_TOMAN).toLocaleString("fa-IR");
@@ -620,7 +647,7 @@
       document.getElementById("balanceToman").textContent = `≈ ${toman} تومان`;
       document.getElementById("walletUsd").textContent = `$${liveUsd.toFixed(2)}`;
       document.getElementById("capTimer").textContent = formatHMS(MAX_MS - elapsed);
-      document.getElementById("capText").textContent = `${(elapsed / 3600000).toFixed(2)} / 5 ساعت پر شده`;
+      document.getElementById("capText").textContent = `${(elapsed / 3600000).toFixed(2)} / 5 ساعت`;
       document.getElementById("capBar").style.width = `${(elapsed / MAX_MS) * 100}%`;
 
       const plan = getPlan();
@@ -634,7 +661,7 @@
       const elapsed = Math.min(MAX_MS, Math.max(0, now - state.cycleStart));
       state.balance += (elapsed / 1000) * perSecUsd();
       state.cycleStart = now;
-      saveProtectedState(state);
+      saveState(state);
       tick();
       toast("موجودی چرخه جمع‌آوری شد.");
     });
@@ -646,7 +673,7 @@
 
     document.getElementById("simRefBtn").addEventListener("click", () => {
       state.refs += 5;
-      saveProtectedState(state);
+      saveState(state);
       renderPlans();
       tick();
       toast("۵ دعوت تستی اضافه شد.");
@@ -656,44 +683,50 @@
       const amt = Number(document.getElementById("withdrawAmount").value || "0");
       const addr = document.getElementById("walletAddr").value.trim();
       const box = document.getElementById("withdrawMsg");
-
-      if (amt < MIN_WITHDRAW_USD) {
-        toast("حداقل مبلغ برداشت ۵ دلار است.");
-        return;
-      }
-      if (!addr) {
-        toast("آدرس کیف پول را وارد کنید.");
-        return;
-      }
-      box.textContent = `درگاه برداشت رسمی از تاریخ ${ACTIVATION_DATE} فعال می‌شود. درخواست شما در صف بررسی ثبت شد.`;
+      if (amt < MIN_WITHDRAW_USD) return toast("حداقل برداشت ۵ دلار است.");
+      if (!addr) return toast("آدرس کیف پول را وارد کنید.");
+      box.textContent = `درگاه برداشت رسمی از تاریخ ${ACTIVATION_DATE} فعال می‌شود. درخواست شما ثبت شد.`;
       box.classList.add("show");
     });
 
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
+    document.getElementById("sendSupportBtn").addEventListener("click", () => {
+      const msg = document.getElementById("supportText").value.trim();
+      if (!msg) return toast("متن پیام را بنویسید.");
+      const payload = `پشتیبانی TaskBox | UID: ${uid} | کاربر: ${tgUser?.username ? "@" + tgUser.username : uid}\n\n${msg}`;
+      if (tg?.sendData) {
+        tg.sendData(JSON.stringify({ action: "support_forward", to: SUPPORT_USERNAME, uid, text: msg }));
+      }
+      const url = `https://t.me/${SUPPORT_USERNAME}?text=${encodeURIComponent(payload)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url);
+      else window.open(url, "_blank");
+      toast("پیام پشتیبانی آماده ارسال به @IQ_endless شد.");
+    });
+
+    document.querySelectorAll(".vtab").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".vtab").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
-        ["printer", "channels", "invite", "wallet"].forEach((name) => {
+        ["channels", "printer", "invite", "wallet", "support"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
         });
       });
     });
 
-    // نگهبان تغییر مستقیم کلیدهای ذخیره‌سازی هنگام باز بودن اپ
     window.addEventListener("storage", (e) => {
       if (e.key === "tb_state" || e.key === "tb_sig") {
         state.violations += 1;
         state.balance = Math.max(0, state.balance * 0.5);
-        saveProtectedState(state);
+        saveState(state);
         showViolation("تغییر هم‌زمان حافظه شناسایی شد؛ ۵۰٪ موجودی جریمه شد.");
         renderPlans();
+        renderChannels();
         tick();
       }
     });
 
-    renderPlans();
     renderChannels();
+    renderPlans();
     tick();
     setInterval(tick, 1000);
   </script>
