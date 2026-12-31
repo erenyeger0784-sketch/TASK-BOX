@@ -3,18 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>TaskBox</title>
+  <title>TaskBox — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #000000;
-      --panel: #0c0f14;
-      --border: #1e2633;
-      --text: #f3f6fa;
-      --muted: #9aa6b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
+      --bg: #030407;
+      --card: rgba(14, 18, 30, 0.9);
+      --card-2: rgba(22, 27, 46, 0.94);
+      --border: rgba(129, 140, 248, 0.22);
+      --text: #f5f7ff;
+      --muted: #9aa4c7;
+      --blue: #38bdf8;
+      --purple: #8b5cf6;
       --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
     }
 
     * { box-sizing: border-box; }
@@ -23,258 +29,673 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.2), transparent 45%),
+      var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Vazirmatn", system-ui, sans-serif;
     }
 
     .app {
-      max-width: 460px;
+      max-width: 490px;
       margin: 0 auto;
-      padding: 18px 14px 28px;
+      padding: 16px 14px 90px;
     }
 
-    .top {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
 
     .brand {
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: 0.2px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      font-size: 20px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .badge {
-      font-size: 11px;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 4px 8px;
+    .sub { font-size: 11px; color: var(--muted); }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
       border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #e9d5ff;
     }
 
-    .tabs {
+    .stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .tab {
-      background: var(--panel);
-      color: var(--muted);
+    .stat {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 18px;
+      padding: 12px 14px;
     }
 
-    .tab.active {
-      color: var(--text);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    .stat-label { font-size: 11px; color: var(--muted); }
+    .stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
     }
+    .stat-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 15px;
       margin-bottom: 12px;
     }
 
-    .title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
-
-    .desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 12px;
-      line-height: 1.6;
-    }
-
-    .row {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .desc { font-size: 12.5px; line-height: 1.75; color: var(--muted); margin: 0 0 12px; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      transition: width 0.35s ease;
+    }
+
+    .plan {
+      background: var(--card-2);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .plan.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .plan-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .rig-art {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      border-radius: 14px;
+      background: #070a13;
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      display: grid;
+      place-items: center;
+    }
+
+    .plan-info { flex: 1; min-width: 0; }
+    .plan-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .tag {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
+    .tag.locked {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    .tag.default-tag {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
     }
 
     .btn {
       width: 100%;
       border: 0;
-      border-radius: 12px;
-      padding: 11px 12px;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      color: #05070a;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #050711;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
     }
 
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-ghost {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
-    .balance {
-      font-size: 24px;
-      font-weight: 800;
-      margin: 4px 0 10px;
-      color: var(--ok);
-    }
+    .row { display: flex; gap: 8px; align-items: center; }
 
-    .pill {
-      display: inline-block;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+    .input {
+      width: 100%;
+      background: #080b14;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
       margin-bottom: 10px;
     }
 
-    .hidden { display: none; }
-    .toast {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--accent);
-      min-height: 18px;
+    .alert-box {
+      display: none;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fecaca;
     }
+
+    .alert-box.show { display: block; }
+
+    .nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(6, 9, 18, 0.95);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .nav-inner {
+      max-width: 490px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px 10px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(90deg, rgba(56,189,248,0.22), rgba(139,92,246,0.26));
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #11182c;
+      border: 1px solid var(--blue);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show { opacity: 1; }
+    .hidden { display: none; }
+    .mono { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
   </style>
 </head>
 <body>
+  <div class="toast" id="toast"></div>
+
   <div class="app">
-    <div class="top">
-      <div class="brand">TaskBox</div>
-      <div class="badge" id="userBadge">کاربر تلگرام</div>
+    <div class="header">
+      <div>
+        <div class="brand">TaskBox</div>
+        <div class="sub">سامانه ماینینگ و ماموریت</div>
+      </div>
+      <div class="chip" id="userChip">کاربر TaskBox</div>
     </div>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="tasks">ماموریت‌ها</button>
-      <button class="tab" data-tab="wallet">کیف پول</button>
-      <button class="tab" data-tab="invite">دعوت</button>
+    <div class="alert-box" id="violationBanner"></div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">موجودی زنده (دلار)</div>
+        <div class="stat-val" id="balanceUsd">$0.0000</div>
+        <div class="stat-sub" id="balanceToman">≈ ۰ تومان</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">سقف ۵ ساعته دستگاه</div>
+        <div class="stat-val" id="capTimer" style="color:#7dd3fc">۰۵:۰۰:۰۰</div>
+        <div class="stat-sub" id="capText">۰ / ۵ ساعت پر شده</div>
+      </div>
     </div>
 
-    <!-- تب ماموریت‌ها -->
-    <section id="tab-tasks">
+    <!-- تب ۱: دستگاه چاپ -->
+    <section id="tab-printer">
       <div class="card">
-        <div class="row">
-          <h3 class="title">عضویت در کانال اسپانسر</h3>
-          <span class="badge">+۱,۰۰۰</span>
+        <div class="card-head">
+          <h3 class="card-title">🖨️ دستگاه فعال</h3>
+          <span class="tag" id="activePlanBadge">دستگاه پیش‌فرض</span>
         </div>
-        <p class="desc">وارد کانال شو، عضو بمون و بعد تایید رو بزن تا موجودی ثبت بشه.</p>
-        <div class="row">
-          <button class="btn btn-ghost" id="openChannelBtn">باز کردن کانال</button>
-          <button class="btn" id="verifyTaskBtn">تایید عضویت</button>
+        <p class="desc">
+          درآمد به‌صورت ثانیه‌ای محاسبه می‌شود. سقف هر چرخه <b>۵ ساعت</b> است و پس از آن باید چرخه را جمع‌آوری کنید.
+        </p>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="capBar"></div>
         </div>
+        <div class="row" style="justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:10px;">
+          <span id="rateLabel">نرخ: ۰.۰۰۰۰ $/ثانیه</span>
+          <span id="refCountLabel">دعوت‌ها: ۰</span>
+        </div>
+        <button class="btn" id="claimCycleBtn">جمع‌آوری چرخه</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">⚡ لیست دستگاه‌ها (۵ تا ۲۵۰ دعوت)</h3>
+        </div>
+        <div id="plansList"></div>
       </div>
     </section>
 
-    <!-- تب کیف پول -->
-    <section id="tab-wallet" class="hidden">
+    <!-- تب ۲: چنل‌ها -->
+    <section id="tab-channels" class="hidden">
       <div class="card">
-        <div class="desc" style="margin:0">موجودی فعلی</div>
-        <div class="balance" id="balanceText">۰ تومان</div>
-        <div class="pill" id="payoutDateText">تاریخ شفاف برداشت: ۱۴۰۵/۰۱/۱۵</div>
-        <p class="desc">درخواست برداشت در تاریخ اعلام‌شده پردازش می‌شود.</p>
-        <button class="btn" id="withdrawBtn">ثبت درخواست برداشت</button>
+        <div class="card-head">
+          <h3 class="card-title">📢 ماموریت کانال‌ها</h3>
+          <span class="tag locked">Coming soon | بزودی</span>
+        </div>
+        <p class="desc">برای افزودن کانال، فقط آرایهٔ <code>CHANNELS</code> را در اسکریپت ویرایش کنید.</p>
+        <div id="channelsList"></div>
       </div>
     </section>
 
-    <!-- تب دعوت -->
+    <!-- تب ۳: دعوت -->
     <section id="tab-invite" class="hidden">
       <div class="card">
-        <h3 class="title">دعوت از دوستان</h3>
-        <p class="desc">لینک اختصاصی‌ات رو بفرست و با ورود هر کاربر جدید پاداش بگیر.</p>
-        <button class="btn" id="copyRefBtn">کپی لینک دعوت</button>
+        <h3 class="card-title">👥 لینک دعوت اختصاصی</h3>
+        <p class="desc">با افزایش دعوت‌ها، دستگاه‌های پیشرفته‌تر با توان روزانهٔ بالاتر باز می‌شوند.</p>
+        <input class="input mono" id="refLinkInput" readonly />
+        <div class="row">
+          <button class="btn" id="copyRefBtn">کپی لینک</button>
+          <button class="btn btn-ghost" id="simRefBtn">تست +۵ دعوت</button>
+        </div>
       </div>
     </section>
 
-    <div class="toast" id="toast"></div>
+    <!-- تب ۴: کیف پول -->
+    <section id="tab-wallet" class="hidden">
+      <div class="card">
+        <h3 class="card-title">💳 کیف پول و برداشت</h3>
+        <p class="desc">
+          حداقل برداشت: <b>$5.00</b> — موجودی قابل بررسی: <b id="walletUsd">$0.00</b>
+        </p>
+        <input class="input" id="withdrawAmount" type="number" min="5" step="0.5" placeholder="مقدار برداشت (حداقل 5 دلار)" />
+        <input class="input" id="walletAddr" placeholder="آدرس کیف پول (USDT TRC20 / BEP20)" />
+        <button class="btn" id="withdrawBtn">ثبت درخواست برداشت</button>
+        <div class="alert-box" id="withdrawMsg" style="margin-top:10px;"></div>
+      </div>
+    </section>
   </div>
 
+  <nav class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" data-tab="printer">🖨️ دستگاه</button>
+      <button class="nav-btn" data-tab="channels">📢 چنل‌ها</button>
+      <button class="nav-btn" data-tab="invite">👥 دعوت</button>
+      <button class="nav-btn" data-tab="wallet">💳 کیف پول</button>
+    </div>
+  </nav>
+
   <script>
+    const BOT_USERNAME = "YourTaskBoxBot";
+    const USD_TO_TOMAN = 90000;
+    const MIN_WITHDRAW_USD = 5;
+    const ACTIVATION_DATE = "1406/01/01";
+    const MAX_MS = 5 * 3600 * 1000;
+
+    // برای اضافه کردن کانال، فقط یک آبجکت به این آرایه اضافه کن
+    const CHANNELS = [
+      { id: "ch1", title: "کانال رسمی تسک باکس", username: "TaskBoxOfficial", rewardUsd: 0.25 },
+      { id: "ch2", title: "اسپانسر منتخب", username: "SponsorChannel", rewardUsd: 0.50 }
+    ];
+
+    // اولین دستگاه پیش‌فرض است؛ بقیه از ۵ تا ۲۵۰ دعوت باز می‌شوند
+    const PLANS = [
+      { id: "default_rig", name: "دستگاه پیش‌فرض", isDefault: true, reqRefs: 0, dailyUsd: 0.20, tier: 1 },
+      { id: "rig_5", name: "نود شروع (Lite Rig)", reqRefs: 5, dailyUsd: 0.65, tier: 2 },
+      { id: "rig_15", name: "ماینر خوشه‌ای (Cluster Core)", reqRefs: 15, dailyUsd: 1.40, tier: 3 },
+      { id: "rig_35", name: "رک توربو (Turbo Rack)", reqRefs: 35, dailyUsd: 2.80, tier: 4 },
+      { id: "rig_70", name: "خوشه کوانتومی (Quantum Array)", reqRefs: 70, dailyUsd: 5.50, tier: 5 },
+      { id: "rig_120", name: "دیتاسنتر نئون (Neon Vault)", reqRefs: 120, dailyUsd: 10.00, tier: 6 },
+      { id: "rig_250", name: "هسته فوق‌سنگین (Apex Engine)", reqRefs: 250, dailyUsd: 22.00, tier: 7 }
+    ];
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
-      tg.setBackgroundColor("#000000");
-      tg.setHeaderColor("#000000");
+      tg.setBackgroundColor("#030407");
+      tg.setHeaderColor("#030407");
+    }
 
-      const u = tg.initDataUnsafe?.user;
-      if (u?.first_name) {
-        document.getElementById("userBadge").textContent = u.first_name;
+    const uid = String(tg?.initDataUnsafe?.user?.id || localStorage.getItem("tb_uid") || "u_" + Math.floor(100000 + Math.random() * 900000));
+    localStorage.setItem("tb_uid", uid);
+    document.getElementById("userChip").textContent = tg?.initDataUnsafe?.user?.first_name || "کاربر TaskBox";
+
+    const SECRET_SALT = "TB_GUARD_V1_" + uid;
+
+    function computeChecksum(obj) {
+      const raw = `${obj.balance}|${obj.refs}|${obj.planId}|${obj.cycleStart}|${obj.violations}|${SECRET_SALT}`;
+      let h = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        h ^= raw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function showViolation(msg) {
+      const banner = document.getElementById("violationBanner");
+      banner.textContent = "⚠️ خطای امنیتی و جریمه تخلف: " + msg;
+      banner.classList.add("show");
+    }
+
+    function loadProtectedState() {
+      const fallback = {
+        balance: 0,
+        refs: 0,
+        planId: "default_rig",
+        cycleStart: Date.now(),
+        violations: 0
+      };
+      const rawState = localStorage.getItem("tb_state");
+      const rawSig = localStorage.getItem("tb_sig");
+      if (!rawState) {
+        saveProtectedState(fallback);
+        return fallback;
+      }
+      try {
+        const parsed = JSON.parse(rawState);
+        const expected = computeChecksum(parsed);
+        if (rawSig !== expected || parsed.balance < 0 || parsed.refs < 0) {
+          const penalized = {
+            balance: Math.max(0, (Number(parsed.balance) || 0) * 0.5),
+            refs: Math.max(0, Number(parsed.refs) || 0),
+            planId: "default_rig",
+            cycleStart: Date.now(),
+            violations: (Number(parsed.violations) || 0) + 1
+          };
+          saveProtectedState(penalized);
+          showViolation("دستکاری داده‌های محلی شناسایی شد؛ ۵۰٪ موجودی جریمه و دستگاه به حالت پیش‌فرض برگشت.");
+          return penalized;
+        }
+        return parsed;
+      } catch {
+        fallback.violations = 1;
+        saveProtectedState(fallback);
+        showViolation("ساختار داده مخدوش بود؛ جریمه تخلف اعمال شد.");
+        return fallback;
       }
     }
 
-    const SPONSOR_URL = "https://t.me/YourSponsorChannel";
-    const BOT_USERNAME = "YourTaskBoxBot";
-    let balance = Number(localStorage.getItem("tb_balance") || "0");
+    function saveProtectedState(obj) {
+      localStorage.setItem("tb_state", JSON.stringify(obj));
+      localStorage.setItem("tb_sig", computeChecksum(obj));
+    }
+
+    const state = loadProtectedState();
+    const refLink = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+    document.getElementById("refLinkInput").value = refLink;
+
+    function rigSvg(tier) {
+      const c1 = tier >= 5 ? "#c084fc" : "#38bdf8";
+      const c2 = tier >= 3 ? "#8b5cf6" : "#0ea5e9";
+      const bars = Math.min(4, Math.max(1, Math.ceil(tier / 2)));
+      let rects = "";
+      for (let i = 0; i < bars; i++) {
+        rects += `<rect x="${11 + i * 9}" y="${28 - i * 3}" width="6" height="${12 + i * 3}" rx="1.5" fill="${i % 2 ? c2 : c1}"/>`;
+      }
+      return `<svg width="42" height="42" viewBox="0 0 52 52" fill="none">
+        <rect x="6" y="8" width="40" height="36" rx="8" stroke="${c1}" stroke-width="2" fill="#0d1324"/>
+        ${rects}
+        <circle cx="40" cy="14" r="3" fill="#22c55e"/>
+      </svg>`;
+    }
 
     const toast = (msg) => {
-      document.getElementById("toast").textContent = msg;
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2600);
     };
 
-    const renderBalance = () => {
-      document.getElementById("balanceText").textContent =
-        balance.toLocaleString("fa-IR") + " تومان";
-    };
-    renderBalance();
+    const getPlan = () => PLANS.find(p => p.id === state.planId) || PLANS[0];
+    const perSecUsd = () => getPlan().dailyUsd / 86400;
 
-    document.querySelectorAll(".tab").forEach((btn) => {
+    function formatHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderPlans() {
+      const box = document.getElementById("plansList");
+      box.innerHTML = "";
+      PLANS.forEach((p) => {
+        const unlocked = state.refs >= p.reqRefs;
+        const active = state.planId === p.id;
+        const div = document.createElement("div");
+        div.className = `plan ${active ? "active" : ""}`;
+        div.innerHTML = `
+          <div class="plan-row">
+            <div class="rig-art">${rigSvg(p.tier)}</div>
+            <div class="plan-info">
+              <div class="plan-top">
+                <span>${p.name}</span>
+                <span class="tag ${p.isDefault ? "default-tag" : unlocked ? "" : "locked"}">
+                  ${p.isDefault ? "دستگاه پیش‌فرض" : unlocked ? "فعال‌سازی آزاد" : `${p.reqRefs} دعوت`}
+                </span>
+              </div>
+              <div class="desc" style="margin:4px 0 8px;">
+                درآمد روزانه: <b>$${p.dailyUsd.toFixed(2)}</b>
+              </div>
+              <button class="btn ${active ? "btn-ghost" : ""}" ${unlocked ? "" : "disabled"} data-plan="${p.id}">
+                ${active ? "در حال استفاده" : unlocked ? "انتخاب دستگاه" : `نیاز به ${p.reqRefs} دعوت`}
+              </button>
+            </div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+
+      box.querySelectorAll("button[data-plan]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = PLANS.find(x => x.id === btn.dataset.plan);
+          if (!target || state.refs < target.reqRefs) {
+            state.violations += 1;
+            state.balance = Math.max(0, state.balance - 0.25);
+            saveProtectedState(state);
+            showViolation("تلاش برای فعال‌سازی غیرمجاز پلن ثبت شد؛ $0.25 جریمه کسر گردید.");
+            return;
+          }
+          state.planId = target.id;
+          saveProtectedState(state);
+          renderPlans();
+          toast("دستگاه تغییر کرد.");
+        });
+      });
+    }
+
+    function renderChannels() {
+      const box = document.getElementById("channelsList");
+      box.innerHTML = "";
+      CHANNELS.forEach((ch) => {
+        const div = document.createElement("div");
+        div.className = "plan";
+        div.innerHTML = `
+          <div class="plan-top">
+            <span>${ch.title}</span>
+            <span class="tag">+$${ch.rewardUsd.toFixed(2)}</span>
+          </div>
+          <div class="desc" style="margin:6px 0 10px;">@${ch.username}</div>
+          <button class="btn btn-ghost" disabled>Coming soon | بزودی</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function tick() {
+      const now = Date.now();
+      if (now < state.cycleStart - 5000) {
+        state.violations += 1;
+        state.balance = Math.max(0, state.balance * 0.7);
+        state.cycleStart = now;
+        saveProtectedState(state);
+        showViolation("تغییر غیرمجاز ساعت سیستم تشخیص داده شد؛ ۳۰٪ موجودی جریمه گردید.");
+      }
+
+      const elapsed = Math.min(MAX_MS, Math.max(0, now - state.cycleStart));
+      const liveUsd = state.balance + (elapsed / 1000) * perSecUsd();
+      const toman = Math.floor(liveUsd * USD_TO_TOMAN).toLocaleString("fa-IR");
+
+      document.getElementById("balanceUsd").textContent = `$${liveUsd.toFixed(4)}`;
+      document.getElementById("balanceToman").textContent = `≈ ${toman} تومان`;
+      document.getElementById("walletUsd").textContent = `$${liveUsd.toFixed(2)}`;
+      document.getElementById("capTimer").textContent = formatHMS(MAX_MS - elapsed);
+      document.getElementById("capText").textContent = `${(elapsed / 3600000).toFixed(2)} / 5 ساعت پر شده`;
+      document.getElementById("capBar").style.width = `${(elapsed / MAX_MS) * 100}%`;
+
+      const plan = getPlan();
+      document.getElementById("activePlanBadge").textContent = plan.isDefault ? "دستگاه پیش‌فرض" : plan.name;
+      document.getElementById("rateLabel").textContent = `نرخ: $${perSecUsd().toFixed(6)}/ثانیه`;
+      document.getElementById("refCountLabel").textContent = `دعوت‌ها: ${state.refs}`;
+    }
+
+    document.getElementById("claimCycleBtn").addEventListener("click", () => {
+      const now = Date.now();
+      const elapsed = Math.min(MAX_MS, Math.max(0, now - state.cycleStart));
+      state.balance += (elapsed / 1000) * perSecUsd();
+      state.cycleStart = now;
+      saveProtectedState(state);
+      tick();
+      toast("موجودی چرخه جمع‌آوری شد.");
+    });
+
+    document.getElementById("copyRefBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(refLink); toast("لینک کپی شد."); }
+      catch { toast(refLink); }
+    });
+
+    document.getElementById("simRefBtn").addEventListener("click", () => {
+      state.refs += 5;
+      saveProtectedState(state);
+      renderPlans();
+      tick();
+      toast("۵ دعوت تستی اضافه شد.");
+    });
+
+    document.getElementById("withdrawBtn").addEventListener("click", () => {
+      const amt = Number(document.getElementById("withdrawAmount").value || "0");
+      const addr = document.getElementById("walletAddr").value.trim();
+      const box = document.getElementById("withdrawMsg");
+
+      if (amt < MIN_WITHDRAW_USD) {
+        toast("حداقل مبلغ برداشت ۵ دلار است.");
+        return;
+      }
+      if (!addr) {
+        toast("آدرس کیف پول را وارد کنید.");
+        return;
+      }
+      box.textContent = `درگاه برداشت رسمی از تاریخ ${ACTIVATION_DATE} فعال می‌شود. درخواست شما در صف بررسی ثبت شد.`;
+      box.classList.add("show");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const target = btn.dataset.tab;
-        ["tasks", "wallet", "invite"].forEach((name) => {
-          document.getElementById("tab-" + name).classList.toggle("hidden", name !== target);
+        const tab = btn.dataset.tab;
+        ["printer", "channels", "invite", "wallet"].forEach((name) => {
+          document.getElementById("tab-" + name).classList.toggle("hidden", name !== tab);
         });
       });
     });
 
-    document.getElementById("openChannelBtn").addEventListener("click", () => {
-      if (tg?.openTelegramLink) tg.openTelegramLink(SPONSOR_URL);
-      else window.open(SPONSOR_URL, "_blank");
-    });
-
-    document.getElementById("verifyTaskBtn").addEventListener("click", () => {
-      // برای تایید واقعی عضویت، این رویداد را به بک‌اند/ربات بفرست تا getChatMember چک شود
-      balance += 1000;
-      localStorage.setItem("tb_balance", String(balance));
-      renderBalance();
-      if (tg?.sendData) {
-        tg.sendData(JSON.stringify({ action: "verify_task", task: "sponsor_1" }));
-      }
-      toast("درخواست تایید ارسال شد (موجودی موقت آپدیت شد).");
-    });
-
-    document.getElementById("withdrawBtn").addEventListener("click", () => {
-      toast("برداشت فقط در تاریخ شفاف اعلام‌شده در کیف پول فعال است.");
-    });
-
-    document.getElementById("copyRefBtn").addEventListener("click", async () => {
-      const uid = tg?.initDataUnsafe?.user?.id || "guest";
-      const link = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
-      try {
-        await navigator.clipboard.writeText(link);
-        toast("لینک دعوت کپی شد.");
-      } catch {
-        toast(link);
+    // نگهبان تغییر مستقیم کلیدهای ذخیره‌سازی هنگام باز بودن اپ
+    window.addEventListener("storage", (e) => {
+      if (e.key === "tb_state" || e.key === "tb_sig") {
+        state.violations += 1;
+        state.balance = Math.max(0, state.balance * 0.5);
+        saveProtectedState(state);
+        showViolation("تغییر هم‌زمان حافظه شناسایی شد؛ ۵۰٪ موجودی جریمه شد.");
+        renderPlans();
+        tick();
       }
     });
+
+    renderPlans();
+    renderChannels();
+    tick();
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>
-
